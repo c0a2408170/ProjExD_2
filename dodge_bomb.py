@@ -57,6 +57,7 @@ def gameover(screen: pg.Surface) -> None:
 
 def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
     """
+    引数：設定値なし
     戻り値：時間経過で変更する爆弾の大きさと速度を表すリスト
     10段階の大きさと速度をそれぞれのリストに格納する
     """
