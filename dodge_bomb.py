@@ -2,6 +2,7 @@ import os
 import sys
 import pygame as pg
 import random
+import time
 
 
 WIDTH, HEIGHT = 1100, 650
@@ -28,6 +29,27 @@ def check_bound(rct: pg.Rect) -> tuple[bool, bool]:
     return yoko, tate
 
 
+def gameover(screen: pg.Surface) -> None:
+    black_box = pg.Surface((WIDTH, HEIGHT))
+    black_box.set_alpha(200)
+
+    fonto = pg.font.Font(None, 50)
+    txt = fonto.render("Game Over", True, (250, 250, 250))
+    txt_rct = txt.get_rect(center=(WIDTH/2, HEIGHT/2))
+
+    black_box.blit(txt, txt_rct)
+    kk_bad = pg.image.load("fig/8.png")
+    left_rct = kk_bad.get_rect(center=txt_rct.center, right=txt_rct.left - 20)
+    right_rct = kk_bad.get_rect(center=txt_rct.center, left=txt_rct.right + 20)
+    black_box.blit(txt, txt_rct)
+    black_box.blit(kk_bad, left_rct)
+    black_box.blit(kk_bad, right_rct)
+    screen.blit(black_box, [0, 0])
+    pg.display.update()
+    time.sleep(5)
+
+
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -44,13 +66,33 @@ def main():
     bb_rct = bb_img.get_rect()
     bb_rct.center = random.randint(0,WIDTH), random.randint(0, HEIGHT) # 爆弾座標
 
-    vx, vy = +5, +5
+    # bb_img_2 = pg.Surface((30, 30))
+    # pg.draw.circle(bb_img_2, (255, 0, 0), (15, 15), 10) #半径10の赤い円を描画
+    # bb_img_2.set_colorkey((0, 0, 0))
+    # bb_rct_2 = bb_img_2.get_rect()
+    # bb_rct_2.center = random.randint(0,WIDTH), random.randint(0, HEIGHT) # 爆弾座標
+
+    vx, vy = +5, -5
+    # vx_2, vy_2 = -5, +5
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT: 
                 return
+            
+        if kk_rct.colliderect(bb_rct): # こうかとんと爆弾が衝突したら
+            gameover(screen)
+            print("ゲームオーバー")
+            return 
+        
+        # if kk_rct.colliderect(bb_rct_2): # こうかとんと爆弾が衝突したら
+        #     print("ゲームオーバー")
+        #     return 
+        
         screen.blit(bg_img, [0, 0]) 
+        screen.blit(kk_img, kk_rct)
         screen.blit(bb_img, bb_rct)
+        # screen.blit(bb_img_2, bb_rct_2)
+
 
         key_lst = pg.key.get_pressed()
         sum_mv = [0, 0]
@@ -75,10 +117,15 @@ def main():
         if not yoko:
             vx *= -1
         if not tate:
-            vy *= -1 
+            vy *= -1
+
+        # yoko, tate = check_bound(bb_rct_2)
+        # if not yoko:
+        #     vx_2 *= -1
+        # if not tate:
+        #     vy_2 *= -1
         bb_rct.move_ip(vx, vy)
-        
-        screen.blit(kk_img, kk_rct)
+        # bb_rct_2.move_ip(vx_2, vy_2)
         pg.display.update()
         tmr += 1
         clock.tick(50)
