@@ -30,10 +30,16 @@ def check_bound(rct: pg.Rect) -> tuple[bool, bool]:
 
 
 def gameover(screen: pg.Surface) -> None:
+    """
+    引数：screen
+    戻り値：screenに新しいSurfaceをblitしたもの
+    新しく作成したSurfaceにテキストとこうかとんの画像をblitし、
+    引数のscreenに作成したSurfaceをblitする
+    """
     black_box = pg.Surface((WIDTH, HEIGHT))
     black_box.set_alpha(200)
 
-    fonto = pg.font.Font(None, 50)
+    fonto = pg.font.Font(None, 200)
     txt = fonto.render("Game Over", True, (250, 250, 250))
     txt_rct = txt.get_rect(center=(WIDTH/2, HEIGHT/2))
 
@@ -49,6 +55,19 @@ def gameover(screen: pg.Surface) -> None:
     time.sleep(5)
 
 
+def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
+    """
+    戻り値：時間経過で変更する爆弾の大きさと速度を表すリスト
+    10段階の大きさと速度をそれぞれのリストに格納する
+    """
+    bb_imgs = []
+    for r in range(1, 11):
+        bb_img = pg.Surface((20*r, 20*r))
+        pg.draw.circle(bb_img, (255, 0, 0), (10*r, 10*r), 10*r)
+        bb_imgs.append(bb_img)
+        bb_acce = [a for a in range(1, 11)]
+    return bb_imgs, bb_acce
+
 
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
@@ -62,7 +81,6 @@ def main():
 
     bb_img = pg.Surface((20, 20))
     pg.draw.circle(bb_img, (255, 0, 0), (10, 10), 10) #半径10の赤い円を描画
-    bb_img.set_colorkey((0, 0, 0))
     bb_rct = bb_img.get_rect()
     bb_rct.center = random.randint(0,WIDTH), random.randint(0, HEIGHT) # 爆弾座標
 
@@ -74,6 +92,8 @@ def main():
 
     vx, vy = +5, -5
     # vx_2, vy_2 = -5, +5
+
+    bb_imgs, bb_acce = init_bb_imgs()
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT: 
@@ -124,8 +144,16 @@ def main():
         #     vx_2 *= -1
         # if not tate:
         #     vy_2 *= -1
-        bb_rct.move_ip(vx, vy)
+
+        avx = vx * bb_acce[min(tmr//500, 9)]
+        avy = vy * bb_acce[min(tmr//500, 9)]
+        bb_img = bb_imgs[min(tmr//500, 9)]
+        bb_rct.width = bb_img.get_rect().width
+        bb_rct.height = bb_img.get_rect().height
+        bb_img.set_colorkey((0, 0, 0))
+        bb_rct.move_ip(avx, avy)
         # bb_rct_2.move_ip(vx_2, vy_2)
+
         pg.display.update()
         tmr += 1
         clock.tick(50)
